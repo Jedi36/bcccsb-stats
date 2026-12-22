@@ -46,11 +46,11 @@ Stats JSON shape:
 {
   "updated": "2026-12-21T18:00:00Z",
   "lastWeek": {"start": "2026-12-14", "end": "2026-12-20",
-               "rows": [["Rider", 315.5, 10, 62.8, 9183]]},
-  "log": [["2026-12-14", "2026-12-20", "2026-12-01", "Rider", 315.5, 10, 62.8, 9183, "Full week"]]
+               "rows": [["Rider", 315.5, 10, 62.8, 9183, 13.7]]},
+  "log": [["2026-12-14", "2026-12-20", "2026-12-01", "Rider", 315.5, 10, 62.8, 9183, "Full week", 13.7]]
 }
 ```
 
 Optional `"thisWeek": {"start", "end", "asOf", "rows"}` holds the week in progress (same row shape as `lastWeek`). It shows on a "This week" tab and is never added to the month/year totals or the Sheet.
 
-`lastWeek.rows` = rider, miles, rides, longest ride (mi), elevation (ft). `log` = period start, period end, month, rider, miles, rides, longest, elevation, note. Never commit the plain stats JSON (`.gitignore` blocks `stats*.json`).
+`lastWeek.rows` = rider, miles, rides, longest ride (mi), elevation (ft), avg speed (mph). `log` = period start, period end, month, rider, miles, rides, longest, elevation, note, avg speed. Month/year speed is total miles ÷ total moving time (miles ÷ mph per row). Never commit the plain stats JSON (`.gitignore` blocks `stats*.json`).

@@ -143,7 +143,9 @@
       <div class="kpis" id="nowKpis"></div>
       <div class="grid2">
         <div><h2><span class="dot"></span>Top 10 · distance</h2><div class="tbl-wrap" id="nowMiles"></div></div>
-        <div><h2><span class="dot"></span>Top 10 · climbing</h2><div class="tbl-wrap" id="nowElev"></div></div>
+        <div><h2><span class="dot"></span>Top 10 · climbing</h2><div class="tbl-wrap" id="nowElev"></div>
+          <h2 style="margin-top:22px"><span class="dot"></span>Fastest · avg speed</h2><p class="note" style="margin:0 0 6px" id="nowSpeedNote"></p><div class="tbl-wrap" id="nowSpeed"></div>
+        </div>
       </div>
     </section>
 
@@ -152,7 +154,9 @@
       <div class="kpis" id="yearKpis"></div>
       <div class="grid2">
         <div><h2><span class="dot"></span>Most miles</h2><div class="tbl-wrap" id="yearMiles"></div></div>
-        <div><h2><span class="dot"></span>Most climbing</h2><div class="tbl-wrap" id="yearElev"></div></div>
+        <div><h2><span class="dot"></span>Most climbing</h2><div class="tbl-wrap" id="yearElev"></div>
+          <h2 style="margin-top:22px"><span class="dot"></span>Fastest · avg speed</h2><p class="note" style="margin:0 0 6px" id="yearSpeedNote"></p><div class="tbl-wrap" id="yearSpeed"></div>
+        </div>
       </div>
     </section>
 
@@ -161,7 +165,9 @@
       <div class="kpis" id="monthKpis"></div>
       <div class="grid2">
         <div><h2><span class="dot"></span>Most miles</h2><div class="tbl-wrap" id="monthMiles"></div></div>
-        <div><h2><span class="dot"></span>Most climbing</h2><div class="tbl-wrap" id="monthElev"></div></div>
+        <div><h2><span class="dot"></span>Most climbing</h2><div class="tbl-wrap" id="monthElev"></div>
+          <h2 style="margin-top:22px"><span class="dot"></span>Fastest · avg speed</h2><p class="note" style="margin:0 0 6px" id="monthSpeedNote"></p><div class="tbl-wrap" id="monthSpeed"></div>
+        </div>
       </div>
     </section>
 
@@ -170,7 +176,9 @@
       <div class="kpis" id="weekKpis"></div>
       <div class="grid2">
         <div><h2><span class="dot"></span>Top 10 · distance</h2><div class="tbl-wrap" id="weekMiles"></div></div>
-        <div><h2><span class="dot"></span>Top 10 · climbing</h2><div class="tbl-wrap" id="weekElev"></div></div>
+        <div><h2><span class="dot"></span>Top 10 · climbing</h2><div class="tbl-wrap" id="weekElev"></div>
+          <h2 style="margin-top:22px"><span class="dot"></span>Fastest · avg speed</h2><p class="note" style="margin:0 0 6px" id="weekSpeedNote"></p><div class="tbl-wrap" id="weekSpeed"></div>
+        </div>
       </div>
     </section>
 
@@ -242,12 +250,13 @@
   function aggregate(rows){
     const by = new Map();
     for (const r of rows){
-      const [, , , name, mi, rd, lg, el] = r;
-      const a = by.get(name) || {name, miles:0, rides:0, elev:0, longest:0};
+      const [, , , name, mi, rd, lg, el, , sp] = r;
+      const a = by.get(name) || {name, miles:0, rides:0, elev:0, longest:0, spMiles:0, hours:0};
       a.miles += +mi || 0; a.rides += +rd || 0; a.elev += +el || 0; a.longest = Math.max(a.longest, +lg || 0);
+      if (+sp > 0 && +mi > 0){ a.spMiles += +mi; a.hours += (+mi)/(+sp); }
       by.set(name, a);
     }
-    return [...by.values()];
+    return [...by.values()].map(a=>({...a, speed: a.hours>0 ? a.spMiles/a.hours : null}));
   }
   const inYear  = y => r => r[2].slice(0,4) === String(y);
   const inMonth = ym => r => r[2].slice(0,7) === ym;
@@ -285,6 +294,14 @@
   }
   const COLS_MILES = [{label:'Miles', f:r=>fmt1(r.miles)}, {label:'Rides', f:r=>fmt0(r.rides)}, {label:'Elev (ft)', f:r=>fmt0(r.elev)}];
   const COLS_ELEV  = [{label:'Elev (ft)', f:r=>fmt0(r.elev)}, {label:'Miles', f:r=>fmt1(r.miles)}];
+  const COLS_SPEED = [{label:'mph', f:r=>fmt1(r.speed)}, {label:'Miles', f:r=>fmt1(r.miles)}];
+  const MIN_MI = {week:20, now:20, month:50, year:200};
+  function speedTable(agg, p, limit=10){
+    const min = MIN_MI[p];
+    const note = document.getElementById(p+'SpeedNote');
+    if (note) note.textContent = `Riders with at least ${min} miles. Moving-time average from Strava; e-bikes and virtual rides count.`;
+    rankTable([...agg].filter(r=>r.speed>0 && r.miles>=min).sort((a,b)=>b.speed-a.speed), COLS_SPEED, limit, $('#'+p+'Speed'));
+  }
 
   function kpis(host, agg, extra=[]){
     const tot = agg.reduce((s,r)=>({mi:s.mi+r.miles, el:s.el+r.elev, rd:s.rd+r.rides}), {mi:0,el:0,rd:0});
@@ -298,6 +315,7 @@
     kpis(kHost, agg);
     rankTable([...agg].sort((a,b)=>b.miles-a.miles), COLS_MILES, limit, mHost);
     rankTable([...agg].filter(r=>r.elev>0).sort((a,b)=>b.elev-a.elev), COLS_ELEV, limit, eHost);
+    speedTable(agg, mHost.id.replace('Miles',''), limit);
   }
 
   // ---------- Views ----------
@@ -319,9 +337,10 @@
     sel.onchange = draw; draw();
   }
   function drawBoard(w, p){
-    const agg = w.rows.map(r=>({name:r[0], miles:+r[1]||0, rides:+r[2]||0, longest:+r[3]||0, elev:+r[4]||0}));
+    const agg = w.rows.map(r=>({name:r[0], miles:+r[1]||0, rides:+r[2]||0, longest:+r[3]||0, elev: r[4]==null ? null : +r[4], speed: r[5]==null ? null : +r[5]}));
     const longest = agg.reduce((m,r)=>r.longest>m.longest?r:m, {longest:0});
     kpis($('#'+p+'Kpis'), agg, [[fmt1(longest.longest)+' mi', 'longest ride · '+(longest.name||'')]]);
+    speedTable(agg, p);
     rankTable([...agg].sort((a,b)=>b.miles-a.miles), COLS_MILES, 10, $('#'+p+'Miles'));
     rankTable([...agg].filter(r=>r.elev>0).sort((a,b)=>b.elev-a.elev), COLS_ELEV, 10, $('#'+p+'Elev'));
   }
@@ -368,7 +387,7 @@
     const maxMi = Math.max(1, ...mAgg.map(x=>x.miles||0));
     const weeks = mine.filter(r=>r[8]!=='Month-end snapshot').sort((a,b)=>b[1].localeCompare(a[1]));
 
-    const kp = el('div',{class:'kpis'}, ...[[fmt0(me.miles),'miles'],[fmt0(me.elev),'feet climbed'],[fmt0(me.rides),'rides'],
+    const kp = el('div',{class:'kpis'}, ...[[fmt0(me.miles),'miles'],[fmt0(me.elev),'feet climbed'],[fmt0(me.rides),'rides'],[me.speed?fmt1(me.speed)+' mph':'—','avg speed'],
       [rank>=0? '#'+(rank+1)+' of '+ranked.length : '—', 'club rank by miles']]
       .map(([n,l])=>el('div',{class:'kpi'}, el('div',{class:'n'},n), el('div',{class:'l'},l))));
 
@@ -378,10 +397,10 @@
       el('span',{class:'v'}, fmt0(x.miles)+' mi'))));
 
     const t = el('table', {},
-      el('thead',{}, el('tr',{}, el('th',{},'Week'), el('th',{class:'r'},'Miles'), el('th',{class:'r'},'Rides'), el('th',{class:'r'},'Longest'), el('th',{class:'r'},'Elev (ft)'))),
+      el('thead',{}, el('tr',{}, el('th',{},'Week'), el('th',{class:'r'},'Miles'), el('th',{class:'r'},'Rides'), el('th',{class:'r'},'Longest'), el('th',{class:'r'},'Elev (ft)'), el('th',{class:'r'},'mph'))),
       el('tbody',{}, ...weeks.map(r=>el('tr',{},
         el('td',{}, `${dShort(r[0])} – ${dShort(r[1])}`),
-        el('td',{class:'r'}, fmt1(+r[4])), el('td',{class:'r'}, fmt0(+r[5])), el('td',{class:'r'}, r[6]==null?'—':fmt1(+r[6])), el('td',{class:'r'}, r[7]==null?'—':fmt0(+r[7]))))));
+        el('td',{class:'r'}, fmt1(+r[4])), el('td',{class:'r'}, fmt0(+r[5])), el('td',{class:'r'}, r[6]==null?'—':fmt1(+r[6])), el('td',{class:'r'}, r[7]==null?'—':fmt0(+r[7])), el('td',{class:'r'}, r[9]==null?'—':fmt1(+r[9]))))));
 
     host.replaceChildren(
       el('div',{class:'rider-head'}, el('h2',{}, name), el('span',{class:'note',style:'margin:0'}, `${year} so far`)),
@@ -434,38 +453,38 @@
       const round1 = n => Math.round((+n||0)*10)/10;
       const board = (rows, title) => {
         const agg = aggregate(rows).sort((a,b)=>b.miles-a.miles);
-        return [[title],[],['Rank','Rider','Miles','Rides','Elevation (ft)','Longest ride (mi)'],
-          ...agg.map((r,i)=>[i+1, r.name, round1(r.miles), r.rides, Math.round(r.elev), round1(r.longest)])];
+        return [[title],[],['Rank','Rider','Miles','Rides','Elevation (ft)','Longest ride (mi)','Avg speed (mph)'],
+          ...agg.map((r,i)=>[i+1, r.name, round1(r.miles), r.rides, Math.round(r.elev), round1(r.longest), r.speed?round1(r.speed):''])];
       };
       if (hasNow()){
         const w = DATA.thisWeek;
-        const ws = XLSX.utils.aoa_to_sheet([[`This week so far — ${w.start} to ${w.end}` + (w.asOf ? ` (as of ${w.asOf.slice(0,16).replace('T',' ')} UTC)` : '')],[],['Rank','Rider','Miles','Rides','Longest (mi)','Elevation (ft)'],
-          ...[...w.rows].sort((a,b)=>(+b[1]||0)-(+a[1]||0)).map((r,i)=>[i+1, r[0], +r[1]||0, +r[2]||0, r[3]==null?'':+r[3], r[4]==null?'':+r[4]])]);
-        ws['!cols'] = [{wch:6},{wch:34},{wch:10},{wch:8},{wch:12},{wch:14}];
+        const ws = XLSX.utils.aoa_to_sheet([[`This week so far — ${w.start} to ${w.end}` + (w.asOf ? ` (as of ${w.asOf.slice(0,16).replace('T',' ')} UTC)` : '')],[],['Rank','Rider','Miles','Rides','Longest (mi)','Elevation (ft)','Avg speed (mph)'],
+          ...[...w.rows].sort((a,b)=>(+b[1]||0)-(+a[1]||0)).map((r,i)=>[i+1, r[0], +r[1]||0, +r[2]||0, r[3]==null?'':+r[3], r[4]==null?'':+r[4], r[5]==null?'':+r[5]])]);
+        ws['!cols'] = [{wch:6},{wch:34},{wch:10},{wch:8},{wch:12},{wch:14},{wch:15}];
         XLSX.utils.book_append_sheet(wb, ws, 'This week');
       }
       if (DATA.lastWeek?.rows?.length){
         const w = DATA.lastWeek;
-        const ws = XLSX.utils.aoa_to_sheet([[`Last week — ${w.start} to ${w.end}`],[],['Rank','Rider','Miles','Rides','Longest (mi)','Elevation (ft)'],
-          ...[...w.rows].sort((a,b)=>(+b[1]||0)-(+a[1]||0)).map((r,i)=>[i+1, r[0], +r[1]||0, +r[2]||0, r[3]==null?'':+r[3], r[4]==null?'':+r[4]])]);
-        ws['!cols'] = [{wch:6},{wch:34},{wch:10},{wch:8},{wch:12},{wch:14}];
+        const ws = XLSX.utils.aoa_to_sheet([[`Last week — ${w.start} to ${w.end}`],[],['Rank','Rider','Miles','Rides','Longest (mi)','Elevation (ft)','Avg speed (mph)'],
+          ...[...w.rows].sort((a,b)=>(+b[1]||0)-(+a[1]||0)).map((r,i)=>[i+1, r[0], +r[1]||0, +r[2]||0, r[3]==null?'':+r[3], r[4]==null?'':+r[4], r[5]==null?'':+r[5]])]);
+        ws['!cols'] = [{wch:6},{wch:34},{wch:10},{wch:8},{wch:12},{wch:14},{wch:15}];
         XLSX.utils.book_append_sheet(wb, ws, 'Last week');
       }
       const months = [...new Set(DATA.log.map(r=>r[2].slice(0,7)))].sort().reverse();
       for (const m of months){
         const ws = XLSX.utils.aoa_to_sheet(board(DATA.log.filter(inMonth(m)), `BCCC South Bay — ${monthName(m)} (by miles)`));
-        ws['!cols'] = [{wch:6},{wch:34},{wch:10},{wch:8},{wch:14},{wch:16}];
+        ws['!cols'] = [{wch:6},{wch:34},{wch:10},{wch:8},{wch:14},{wch:16},{wch:15}];
         XLSX.utils.book_append_sheet(wb, ws, monthName(m));
       }
       const years = [...new Set(DATA.log.map(r=>r[2].slice(0,4)))].sort().reverse();
       for (const y of years){
         const ws = XLSX.utils.aoa_to_sheet(board(DATA.log.filter(inYear(y)), `BCCC South Bay — ${y} totals (by miles)`));
-        ws['!cols'] = [{wch:6},{wch:34},{wch:10},{wch:8},{wch:14},{wch:16}];
+        ws['!cols'] = [{wch:6},{wch:34},{wch:10},{wch:8},{wch:14},{wch:16},{wch:15}];
         XLSX.utils.book_append_sheet(wb, ws, `Year ${y}`);
       }
-      const log = XLSX.utils.aoa_to_sheet([['Period start','Period end','Month','Rider','Miles','Rides','Longest ride (mi)','Elevation (ft)','Note'],
-        ...DATA.log.map(r=>[r[0], r[1], r[2].slice(0,7), r[3], +r[4]||0, +r[5]||0, r[6]==null?'':+r[6], r[7]==null?'':+r[7], r[8]||''])]);
-      log['!cols'] = [{wch:12},{wch:12},{wch:9},{wch:34},{wch:8},{wch:7},{wch:15},{wch:13},{wch:26}];
+      const log = XLSX.utils.aoa_to_sheet([['Period start','Period end','Month','Rider','Miles','Rides','Longest ride (mi)','Elevation (ft)','Note','Avg speed (mph)'],
+        ...DATA.log.map(r=>[r[0], r[1], r[2].slice(0,7), r[3], +r[4]||0, +r[5]||0, r[6]==null?'':+r[6], r[7]==null?'':+r[7], r[8]||'', r[9]==null?'':+r[9]])]);
+      log['!cols'] = [{wch:12},{wch:12},{wch:9},{wch:34},{wch:8},{wch:7},{wch:15},{wch:13},{wch:26},{wch:14}];
       XLSX.utils.book_append_sheet(wb, log, 'Weekly Log');
       const stamp = (DATA.updated||new Date().toISOString()).slice(0,10);
       XLSX.writeFile(wb, `BCCCSB Ride Stats ${stamp}.xlsx`);
