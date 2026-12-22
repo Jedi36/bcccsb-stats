@@ -54,3 +54,7 @@ Stats JSON shape:
 Optional `"thisWeek": {"start", "end", "asOf", "rows"}` holds the week in progress (same row shape as `lastWeek`). It shows on a "This week" tab and is never added to the month/year totals or the Sheet.
 
 `lastWeek.rows` = rider, miles, rides, longest ride (mi), elevation (ft), avg speed (mph). `log` = period start, period end, month, rider, miles, rides, longest, elevation, note, avg speed. For a month or year, a rider's speed is their highest weekly average in that period (no blending, no minimum miles). Never commit the plain stats JSON (`.gitignore` blocks `stats*.json`).
+
+### Rides (Fastest ride · single ride)
+
+`rides` is a list of `[date, rider, miles, movingMinutes, mph, activityId]`, one row per ride, read from the club's Recent Activity feed (which only keeps about the last 100 rides, so it's captured daily). Each panel ranks riders by their single fastest ride in that period. Ride-by-ride data starts Dec 21, 2026. Section 3 was renamed "Fastest week · avg speed".

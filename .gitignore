@@ -1,3 +1,4 @@
 stats*.json
 *.plain.json
 .DS_Store
+tools/__pycache__/
