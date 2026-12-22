@@ -298,8 +298,8 @@
   function speedTable(agg, p, limit=10){
     const note = document.getElementById(p+'SpeedNote');
     if (note) note.textContent = (p==='month'||p==='year')
-      ? 'Each rider’s highest weekly average speed in this period, as Strava reports it. E-bikes and virtual rides count.'
-      : 'Average speed as Strava reports it. E-bikes and virtual rides count.';
+      ? 'Each rider’s highest weekly average speed in this period, as Strava reports it.'
+      : 'Average speed as Strava reports it.';
     rankTable([...agg].filter(r=>r.speed>0).sort((a,b)=>b.speed-a.speed), COLS_SPEED, limit, $('#'+p+'Speed'));
   }
 
