@@ -1,0 +1,54 @@
+# BCCC South Bay · Club Ride Stats
+
+Members-only stats page for Beach Cities Cycling Club, South Bay: year and month leaderboards (most miles, most climbing), last week's top 10, a rider lookup, and a spreadsheet download.
+
+**Site:** https://jedi36.github.io/bcccsb-stats/
+
+## How the password works
+
+The repo and the site are public, but the stats are not readable without the club password:
+
+- `data.enc.json` holds the stats, encrypted (AES-256-GCM, with the key sealed by RSA-OAEP).
+- `lock.json` holds the public key and the private key, the latter locked with the club password (PBKDF2-SHA256, 600,000 rounds).
+- The page asks for the password, unlocks the private key in the browser, and decrypts the stats there. Nothing readable is ever stored in the repo.
+- The weekly update only needs the public key, so it never needs to know the password.
+
+Use a strong password (a short phrase of 12+ characters). Anyone who has it can see the stats, and anyone who saved an old copy of `data.enc.json` can read that copy with the password.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | The whole app |
+| `logo.png`, `logo-small.png` | Club logo (used with the club's permission) |
+| `lock.json` | Public key + password-locked private key |
+| `data.enc.json` | Encrypted stats, replaced every Monday |
+| `vendor/xlsx.full.min.js` | SheetJS, builds the spreadsheet download in the browser |
+| `tools/set-password.html` | Set or change the club password (runs only in your browser) |
+| `tools/encrypt.py` | Encrypts a stats JSON into `data.enc.json` (needs `pip install cryptography`) |
+
+## Set or change the password
+
+Open `tools/set-password.html` in Chrome or Safari (double-click it in Finder).
+
+- **First time / new password:** makes a brand-new `lock.json`. The stats must be re-encrypted afterwards.
+- **Change password:** pick the current `lock.json`, enter the old and new passwords. The stats keep working.
+
+Put the downloaded `lock.json` in this folder (replacing the old one), then commit and push.
+
+## Weekly data
+
+Every Monday a scheduled Claude task reads the club's Strava leaderboard, adds it to the stats Sheet, writes the stats JSON, encrypts it with `tools/encrypt.py`, and pushes `data.enc.json`.
+
+Stats JSON shape:
+
+```json
+{
+  "updated": "2026-12-21T18:00:00Z",
+  "lastWeek": {"start": "2026-12-14", "end": "2026-12-20",
+               "rows": [["Rider", 315.5, 10, 62.8, 9183]]},
+  "log": [["2026-12-14", "2026-12-20", "2026-12-01", "Rider", 315.5, 10, 62.8, 9183, "Full week"]]
+}
+```
+
+`lastWeek.rows` = rider, miles, rides, longest ride (mi), elevation (ft). `log` = period start, period end, month, rider, miles, rides, longest, elevation, note. Never commit the plain stats JSON (`.gitignore` blocks `stats*.json`).

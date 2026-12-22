@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>BCCC South Bay · Ride Stats</title>
+<link rel="icon" href="logo-small.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#213870; --blue:#2C5FA0; --sky:#4A8ACA; --sun:#FDCD08;
+    --band:#F9E595; --page:#A6BCD7; --ink:#333; --muted:#5f6b7a; --line:#dde3ec; --soft:#f4f7fb;
+    --cond:"Roboto Condensed", Arial, Helvetica, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{background:var(--page);color:var(--ink);font:16px/1.45 Arial,Helvetica,sans-serif}
+  button,input,select{font:inherit}
+  .hidden{display:none!important}
+
+  /* Lock screen */
+  #lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .lock-card{background:#fff;width:100%;max-width:420px;border-radius:10px;padding:36px 32px 28px;
+    box-shadow:0 10px 30px rgba(33,56,112,.18);text-align:center;border-top:8px solid var(--band)}
+  .lock-card img{width:78%;max-width:300px;height:auto;margin:4px auto 10px;display:block}
+  .lock-card h1{font-family:var(--cond);font-weight:600;color:var(--navy);font-size:24px;margin:6px 0 4px;letter-spacing:.3px}
+  .lock-card p{color:var(--muted);font-size:14px;margin:0 0 22px}
+  .lock-form{display:flex;flex-direction:column;gap:12px}
+  .lock-form input[type=password]{width:100%;padding:12px 14px;border:1px solid #b9c6d8;border-radius:6px;font-size:17px}
+  .lock-form input[type=password]:focus{outline:3px solid rgba(44,95,160,.25);border-color:var(--blue)}
+  .btn{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:12px 18px;font-family:var(--cond);
+    font-size:20px;letter-spacing:.4px;cursor:pointer}
+  .btn:hover{background:#244f86}
+  .btn[disabled]{opacity:.6;cursor:wait}
+  .lock-msg{min-height:20px;font-size:14px;color:#b3261e;margin-top:2px}
+  .remember{display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;color:var(--muted)}
+
+  /* App */
+  header.band{background:var(--band)}
+  .bar{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px}
+  .bar img{height:44px;width:auto}
+  .bar .t{font-family:var(--cond);color:var(--navy);font-size:24px;font-weight:600;line-height:1.1}
+  .bar .s{font-size:13px;color:#5b5531}
+  .bar .spacer{flex:1}
+  .linkbtn{background:none;border:0;color:var(--navy);text-decoration:underline;cursor:pointer;font-size:14px}
+  .strip{height:12px;background:#4b4630}
+  .btn.dl{font-size:15px;padding:8px 12px}
+  @media (max-width:560px){ .btn.dl{font-size:13px;padding:7px 9px} }
+  main{max-width:1000px;margin:0 auto;background:#fff;min-height:calc(100vh - 76px);padding:18px 18px 40px}
+  nav.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:18px}
+  nav.tabs button{background:none;border:0;padding:10px 14px;font-family:var(--cond);font-size:18px;color:var(--muted);
+    cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+  nav.tabs button[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--sun);font-weight:600}
+  .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .controls label{font-size:14px;color:var(--muted)}
+  select,.search{padding:8px 10px;border:1px solid #b9c6d8;border-radius:6px;background:#fff}
+  .search{min-width:240px;flex:1;max-width:380px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 18px}
+  .kpi{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+  .kpi .n{font-family:var(--cond);font-size:28px;color:var(--navy);font-weight:600;font-variant-numeric:tabular-nums}
+  .kpi .l{font-size:13px;color:var(--muted)}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+  h2{font-family:var(--cond);color:var(--navy);font-weight:600;font-size:21px;margin:4px 0 8px;display:flex;align-items:center;gap:8px}
+  h2 .dot{width:10px;height:10px;border-radius:50%;background:var(--sun);display:inline-block}
+  .tbl-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+  th{text-align:left;font-family:var(--cond);font-weight:600;color:#fff;background:var(--navy);padding:7px 8px;white-space:nowrap}
+  th.r,td.r{text-align:right}
+  td{padding:7px 8px;border-bottom:1px solid var(--line)}
+  tr:nth-child(even) td{background:#fafbfd}
+  td.rank{width:38px;color:var(--muted)}
+  tr.top1 td.rank,tr.top2 td.rank,tr.top3 td.rank{font-weight:700;color:var(--navy)}
+  .medal{display:inline-block;width:20px;height:20px;border-radius:50%;text-align:center;line-height:20px;font-size:12px;color:#213870}
+  tr.top1 .medal{background:var(--sun)} tr.top2 .medal{background:#d7dde6} tr.top3 .medal{background:#e7c39a}
+  td.name{cursor:pointer;color:var(--blue)}
+  td.name:hover{text-decoration:underline}
+  tr.me td{background:#fff7d1!important}
+  .more{margin-top:8px}
+  .note{font-size:13px;color:var(--muted);margin-top:18px}
+  .empty{padding:22px;background:var(--soft);border-radius:8px;color:var(--muted);text-align:center}
+  .riders-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  .chip{border:1px solid var(--line);background:var(--soft);border-radius:16px;padding:5px 11px;font-size:14px;cursor:pointer;color:var(--navy)}
+  .chip:hover{border-color:var(--blue)}
+  .rider-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+  .rider-head h2{font-size:26px;margin:0}
+  .bars{display:flex;flex-direction:column;gap:6px;margin:6px 0 18px}
+  .barrow{display:grid;grid-template-columns:76px 1fr 70px;gap:8px;align-items:center;font-size:14px}
+  .barrow .track{background:var(--soft);border-radius:4px;height:16px;overflow:hidden}
+  .barrow .fill{height:100%;background:var(--sky)}
+  .barrow .v{text-align:right;font-variant-numeric:tabular-nums}
+  footer{max-width:1000px;margin:0 auto;padding:10px 18px 24px;font-size:12px;color:#2e3a4d}
+  @media (max-width:560px){ .bar{gap:10px;padding:8px 10px} .bar .t{font-size:18px} .bar .s{font-size:12px} .bar img{height:30px} main{padding:14px 10px 30px} th,td{padding:6px 5px} .dl .long{display:none} }
+  @media (min-width:561px){ .dl .short{display:none} }
+</style>
+</head>
+<body>
+
+<!-- Password screen -->
+<section id="lock" aria-label="Sign in">
+  <div class="lock-card">
+    <img src="logo.png" alt="Beach Cities Cycling Club, South Bay">
+    <h1>Club Ride Stats</h1>
+    <p>Members only. Enter the club password.</p>
+    <form class="lock-form" id="lockForm" autocomplete="on">
+      <input type="text" name="username" value="bcccsb" autocomplete="username" hidden>
+      <input type="password" id="pw" name="password" placeholder="Password" autocomplete="current-password" required aria-label="Password">
+      <label class="remember"><input type="checkbox" id="remember"> Keep me signed in on this device</label>
+      <button class="btn" id="unlockBtn" type="submit">Enter</button>
+      <div class="lock-msg" id="lockMsg" role="alert"></div>
+    </form>
+  </div>
+</section>
+
+<!-- App -->
+<div id="app" class="hidden">
+  <header class="band">
+    <div class="bar">
+      <img src="logo.png" alt="BCCC South Bay">
+      <div>
+        <div class="t">Club Ride Stats</div>
+        <div class="s" id="updated"></div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn dl" id="dlXlsx" type="button"><span class="long">Download spreadsheet</span><span class="short">.xlsx</span></button>
+      <button class="linkbtn" id="signOut">Sign out</button>
+    </div>
+  </header>
+  <div class="strip"></div>
+  <main>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="year" aria-selected="true">Year</button>
+      <button role="tab" data-tab="month" aria-selected="false">Month</button>
+      <button role="tab" data-tab="week" aria-selected="false">Last week</button>
+      <button role="tab" data-tab="riders" aria-selected="false">Riders</button>
+    </nav>
+
+    <section data-panel="year">
+      <div class="controls"><label for="yearSel">Year</label><select id="yearSel"></select></div>
+      <div class="kpis" id="yearKpis"></div>
+      <div class="grid2">
+        <div><h2><span class="dot"></span>Most miles</h2><div class="tbl-wrap" id="yearMiles"></div></div>
+        <div><h2><span class="dot"></span>Most climbing</h2><div class="tbl-wrap" id="yearElev"></div></div>
+      </div>
+    </section>
+
+    <section data-panel="month" class="hidden">
+      <div class="controls"><label for="monthSel">Month</label><select id="monthSel"></select></div>
+      <div class="kpis" id="monthKpis"></div>
+      <div class="grid2">
+        <div><h2><span class="dot"></span>Most miles</h2><div class="tbl-wrap" id="monthMiles"></div></div>
+        <div><h2><span class="dot"></span>Most climbing</h2><div class="tbl-wrap" id="monthElev"></div></div>
+      </div>
+    </section>
+
+    <section data-panel="week" class="hidden">
+      <div class="controls"><span id="weekLabel" style="font-family:var(--cond);font-size:18px;color:var(--navy)"></span></div>
+      <div class="kpis" id="weekKpis"></div>
+      <div class="grid2">
+        <div><h2><span class="dot"></span>Top 10 · distance</h2><div class="tbl-wrap" id="weekMiles"></div></div>
+        <div><h2><span class="dot"></span>Top 10 · climbing</h2><div class="tbl-wrap" id="weekElev"></div></div>
+      </div>
+    </section>
+
+    <section data-panel="riders" class="hidden">
+      <div class="controls"><input class="search" id="riderSearch" type="search" placeholder="Search a rider's name…" aria-label="Search riders"></div>
+      <div class="riders-list" id="riderList"></div>
+      <div id="riderCard"></div>
+    </section>
+
+    <p class="note">Totals come from the club's weekly Strava leaderboard (Monday–Sunday weeks), pulled every Monday. Only rides visible to the club count, virtual rides included. Elevation comes from each rider's device.</p>
+  </main>
+  <footer>Beach Cities Cycling Club, South Bay · member stats page</footer>
+</div>
+
+<script>
+(() => {
+  const $ = (s, r=document) => r.querySelector(s);
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const KEEP = 'bcccsb-stats-key';
+  let DATA = null;
+
+  // ---------- Crypto ----------
+  async function getLock(){ const r = await fetch('lock.json', {cache:'no-store'}); if(!r.ok) throw new Error('lock'); return r.json(); }
+  async function getEncrypted(){ const r = await fetch('data.enc.json', {cache:'no-store'}); if(!r.ok) throw new Error('data'); return r.json(); }
+
+  async function unwrapPrivateKey(lock, password){
+    const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    const kek = await crypto.subtle.deriveKey(
+      {name:'PBKDF2', salt:b64(lock.kdf.salt), iterations:lock.kdf.iterations, hash:'SHA-256'},
+      base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+    const pkcs8 = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(lock.wrapped.iv)}, kek, b64(lock.wrapped.ct));
+    return pkcs8; // ArrayBuffer
+  }
+  async function decryptData(pkcs8, blob){
+    const priv = await crypto.subtle.importKey('pkcs8', pkcs8, {name:'RSA-OAEP', hash:'SHA-256'}, false, ['decrypt']);
+    const raw = await crypto.subtle.decrypt({name:'RSA-OAEP'}, priv, b64(blob.ek));
+    const k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(blob.iv)}, k, b64(blob.ct));
+    return JSON.parse(dec.decode(pt));
+  }
+  const toB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+
+  async function unlock(password, remember){
+    const [lock, blob] = await Promise.all([getLock(), getEncrypted()]);
+    let pkcs8;
+    try { pkcs8 = await unwrapPrivateKey(lock, password); } catch { throw new Error('badpw'); }
+    const data = await decryptData(pkcs8, blob);
+    if (remember) { try { localStorage.setItem(KEEP, toB64(pkcs8)); } catch {} }
+    else { try { sessionStorage.setItem(KEEP, toB64(pkcs8)); } catch {} }
+    return data;
+  }
+  async function tryRemembered(){
+    let s = null;
+    try { s = localStorage.getItem(KEEP) || sessionStorage.getItem(KEEP); } catch {}
+    if (!s) return null;
+    try { return await decryptData(b64(s).buffer, await getEncrypted()); }
+    catch { try { localStorage.removeItem(KEEP); sessionStorage.removeItem(KEEP); } catch {} return null; }
+  }
+
+  // ---------- Data helpers ----------
+  // log row: [periodStart, periodEnd, month(YYYY-MM-01), rider, miles, rides, longest, elev, note]
+  const fmt1 = n => (n==null||isNaN(n)) ? '—' : n.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+  const fmt0 = n => (n==null||isNaN(n)) ? '—' : Math.round(n).toLocaleString('en-US');
+  const monthName = ym => { const [y,m]=ym.split('-').map(Number); return new Date(Date.UTC(y,m-1,1)).toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'}); };
+  const monthShort = ym => { const [y,m]=ym.split('-').map(Number); return new Date(Date.UTC(y,m-1,1)).toLocaleDateString('en-US',{month:'short',timeZone:'UTC'})+' ’'+String(y).slice(2); };
+  const dShort = s => { const [y,m,d]=s.split('-').map(Number); return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}); };
+
+  function aggregate(rows){
+    const by = new Map();
+    for (const r of rows){
+      const [, , , name, mi, rd, lg, el] = r;
+      const a = by.get(name) || {name, miles:0, rides:0, elev:0, longest:0};
+      a.miles += +mi || 0; a.rides += +rd || 0; a.elev += +el || 0; a.longest = Math.max(a.longest, +lg || 0);
+      by.set(name, a);
+    }
+    return [...by.values()];
+  }
+  const inYear  = y => r => r[2].slice(0,4) === String(y);
+  const inMonth = ym => r => r[2].slice(0,7) === ym;
+
+  function el(tag, attrs={}, ...kids){
+    const e = document.createElement(tag);
+    for (const [k,v] of Object.entries(attrs)){ if (k==='class') e.className=v; else if (k.startsWith('on')) e[k]=v; else e.setAttribute(k,v); }
+    for (const k of kids){ if (k==null) continue; e.append(k.nodeType ? k : document.createTextNode(k)); }
+    return e;
+  }
+
+  function rankTable(list, cols, limit, host){
+    host.replaceChildren();
+    if (!list.length){ host.append(el('div',{class:'empty'},'No rides logged for this period yet.')); return; }
+    let showAll = false;
+    const draw = () => {
+      const t = el('table');
+      const tr = el('tr', {}, el('th',{},'#'), el('th',{},'Rider'), ...cols.map(c=>el('th',{class:'r'},c.label)));
+      t.append(el('thead',{},tr));
+      const tb = el('tbody');
+      list.slice(0, showAll ? list.length : limit).forEach((r,i) => {
+        const row = el('tr', {class: (i<3?'top'+(i+1):'')},
+          el('td',{class:'rank'}, i<3 ? el('span',{class:'medal'},String(i+1)) : String(i+1)),
+          el('td',{class:'name', onclick:()=>openRider(r.name)}, r.name),
+          ...cols.map(c=>el('td',{class:'r'}, c.f(r))));
+        tb.append(row);
+      });
+      t.append(tb);
+      host.replaceChildren(t);
+      if (list.length > limit){
+        host.append(el('div',{class:'more'}, el('button',{class:'linkbtn', onclick:()=>{showAll=!showAll; draw();}}, showAll ? 'Show top '+limit : 'Show all '+list.length+' riders')));
+      }
+    };
+    draw();
+  }
+  const COLS_MILES = [{label:'Miles', f:r=>fmt1(r.miles)}, {label:'Rides', f:r=>fmt0(r.rides)}, {label:'Elev (ft)', f:r=>fmt0(r.elev)}];
+  const COLS_ELEV  = [{label:'Elev (ft)', f:r=>fmt0(r.elev)}, {label:'Miles', f:r=>fmt1(r.miles)}];
+
+  function kpis(host, agg, extra=[]){
+    const tot = agg.reduce((s,r)=>({mi:s.mi+r.miles, el:s.el+r.elev, rd:s.rd+r.rides}), {mi:0,el:0,rd:0});
+    host.replaceChildren(
+      ...[[fmt0(tot.mi),'club miles'],[fmt0(tot.el),'feet climbed'],[fmt0(tot.rd),'rides'],[String(agg.length),'riders'],...extra]
+      .map(([n,l])=>el('div',{class:'kpi'}, el('div',{class:'n'},n), el('div',{class:'l'},l))));
+  }
+
+  function drawPeriod(rows, kHost, mHost, eHost, limit=10){
+    const agg = aggregate(rows);
+    kpis(kHost, agg);
+    rankTable([...agg].sort((a,b)=>b.miles-a.miles), COLS_MILES, limit, mHost);
+    rankTable([...agg].filter(r=>r.elev>0).sort((a,b)=>b.elev-a.elev), COLS_ELEV, limit, eHost);
+  }
+
+  // ---------- Views ----------
+  function setupYear(){
+    const years = [...new Set(DATA.log.map(r=>r[2].slice(0,4)))].sort().reverse();
+    const now = String(new Date().getFullYear());
+    if (!years.includes(now)) years.unshift(now);
+    const sel = $('#yearSel');
+    sel.replaceChildren(...years.map(y=>new Option(y,y)));
+    sel.value = now;
+    const draw = () => drawPeriod(DATA.log.filter(inYear(sel.value)), $('#yearKpis'), $('#yearMiles'), $('#yearElev'));
+    sel.onchange = draw; draw();
+  }
+  function setupMonth(){
+    const months = [...new Set(DATA.log.map(r=>r[2].slice(0,7)))].sort().reverse();
+    const sel = $('#monthSel');
+    sel.replaceChildren(...months.map(m=>new Option(monthName(m), m)));
+    const draw = () => drawPeriod(DATA.log.filter(inMonth(sel.value)), $('#monthKpis'), $('#monthMiles'), $('#monthElev'));
+    sel.onchange = draw; draw();
+  }
+  function setupWeek(){
+    const w = DATA.lastWeek;
+    if (!w || !w.rows?.length){ $('#weekLabel').textContent='No week pulled yet.'; return; }
+    $('#weekLabel').textContent = `Week of ${dShort(w.start)} – ${dShort(w.end)}`;
+    const agg = w.rows.map(r=>({name:r[0], miles:+r[1]||0, rides:+r[2]||0, longest:+r[3]||0, elev:+r[4]||0}));
+    const longest = agg.reduce((m,r)=>r.longest>m.longest?r:m, {longest:0});
+    kpis($('#weekKpis'), agg, [[fmt1(longest.longest)+' mi', 'longest ride · '+(longest.name||'')]]);
+    rankTable([...agg].sort((a,b)=>b.miles-a.miles), COLS_MILES, 10, $('#weekMiles'));
+    rankTable([...agg].filter(r=>r.elev>0).sort((a,b)=>b.elev-a.elev), COLS_ELEV, 10, $('#weekElev'));
+  }
+
+  function riderNames(){ return [...new Set(DATA.log.map(r=>r[3]))].sort((a,b)=>a.localeCompare(b)); }
+  function setupRiders(){
+    const input = $('#riderSearch'), list = $('#riderList');
+    const draw = () => {
+      const q = input.value.trim().toLowerCase();
+      const names = riderNames().filter(n=>!q || n.toLowerCase().includes(q));
+      list.replaceChildren(...names.slice(0, 60).map(n=>el('button',{class:'chip', onclick:()=>openRider(n)}, n)));
+      if (names.length > 60) list.append(el('span',{class:'note'}, `+${names.length-60} more — keep typing`));
+      if (names.length === 1 && q) showRider(names[0]);
+    };
+    input.oninput = draw; draw();
+  }
+  function openRider(name){ selectTab('riders'); $('#riderSearch').value = name; showRider(name); }
+  function showRider(name){
+    const host = $('#riderCard');
+    const mine = DATA.log.filter(r=>r[3]===name);
+    const year = String(new Date().getFullYear());
+    const yAgg = aggregate(DATA.log.filter(inYear(year)));
+    const ranked = [...yAgg].sort((a,b)=>b.miles-a.miles);
+    const rank = ranked.findIndex(r=>r.name===name);
+    const me = yAgg.find(r=>r.name===name) || {miles:0,elev:0,rides:0,longest:0};
+    const months = [...new Set(mine.map(r=>r[2].slice(0,7)))].sort();
+    const mAgg = months.map(m=>({m, ...aggregate(mine.filter(inMonth(m)))[0]}));
+    const maxMi = Math.max(1, ...mAgg.map(x=>x.miles||0));
+    const weeks = mine.filter(r=>r[8]!=='Month-end snapshot').sort((a,b)=>b[1].localeCompare(a[1]));
+
+    const kp = el('div',{class:'kpis'}, ...[[fmt0(me.miles),'miles'],[fmt0(me.elev),'feet climbed'],[fmt0(me.rides),'rides'],
+      [rank>=0? '#'+(rank+1)+' of '+ranked.length : '—', 'club rank by miles']]
+      .map(([n,l])=>el('div',{class:'kpi'}, el('div',{class:'n'},n), el('div',{class:'l'},l))));
+
+    const bars = el('div',{class:'bars'}, ...mAgg.map(x=>el('div',{class:'barrow'},
+      el('span',{}, monthShort(x.m)),
+      el('div',{class:'track'}, el('div',{class:'fill', style:`width:${(x.miles||0)/maxMi*100}%`})),
+      el('span',{class:'v'}, fmt0(x.miles)+' mi'))));
+
+    const t = el('table', {},
+      el('thead',{}, el('tr',{}, el('th',{},'Week'), el('th',{class:'r'},'Miles'), el('th',{class:'r'},'Rides'), el('th',{class:'r'},'Longest'), el('th',{class:'r'},'Elev (ft)'))),
+      el('tbody',{}, ...weeks.map(r=>el('tr',{},
+        el('td',{}, `${dShort(r[0])} – ${dShort(r[1])}`),
+        el('td',{class:'r'}, fmt1(+r[4])), el('td',{class:'r'}, fmt0(+r[5])), el('td',{class:'r'}, r[6]==null?'—':fmt1(+r[6])), el('td',{class:'r'}, r[7]==null?'—':fmt0(+r[7]))))));
+
+    host.replaceChildren(
+      el('div',{class:'rider-head'}, el('h2',{}, name), el('span',{class:'note',style:'margin:0'}, `${year} so far`)),
+      kp,
+      el('h2',{}, el('span',{class:'dot'}), 'Miles by month'), bars,
+      el('h2',{}, el('span',{class:'dot'}), 'Week by week'), el('div',{class:'tbl-wrap'}, t));
+  }
+
+  function selectTab(name){
+    document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===name));
+    document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('hidden', p.dataset.panel!==name));
+    history.replaceState(null,'','#'+name);
+  }
+
+  function start(data){
+    DATA = data;
+    $('#lock').classList.add('hidden'); $('#app').classList.remove('hidden');
+    $('#updated').textContent = data.updated ? 'Updated ' + new Date(data.updated).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '';
+    setupYear(); setupMonth(); setupWeek(); setupRiders();
+    document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
+    const h = location.hash.slice(1); if (['year','month','week','riders'].includes(h)) selectTab(h);
+  }
+
+  $('#lockForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('#unlockBtn'), msg = $('#lockMsg');
+    btn.disabled = true; btn.textContent = 'Checking…'; msg.textContent = '';
+    try { start(await unlock($('#pw').value, $('#remember').checked)); }
+    catch(err){ msg.textContent = err.message==='badpw' ? 'That password isn’t right.' : 'Couldn’t load the stats. Try again in a minute.'; }
+    finally { btn.disabled = false; btn.textContent = 'Enter'; $('#pw').value=''; }
+  });
+  // ---------- Spreadsheet download (built in the browser; never stored unencrypted) ----------
+  function loadSheetJS(){
+    if (window.XLSX) return Promise.resolve();
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'vendor/xlsx.full.min.js';
+      s.onload = res; s.onerror = () => rej(new Error('xlsx'));
+      document.head.append(s);
+    });
+  }
+  async function downloadXlsx(){
+    const btn = $('#dlXlsx');
+    btn.disabled = true; btn.style.opacity = .6;
+    try {
+      await loadSheetJS();
+      const wb = XLSX.utils.book_new();
+      const round1 = n => Math.round((+n||0)*10)/10;
+      const board = (rows, title) => {
+        const agg = aggregate(rows).sort((a,b)=>b.miles-a.miles);
+        return [[title],[],['Rank','Rider','Miles','Rides','Elevation (ft)','Longest ride (mi)'],
+          ...agg.map((r,i)=>[i+1, r.name, round1(r.miles), r.rides, Math.round(r.elev), round1(r.longest)])];
+      };
+      if (DATA.lastWeek?.rows?.length){
+        const w = DATA.lastWeek;
+        const ws = XLSX.utils.aoa_to_sheet([[`Last week — ${w.start} to ${w.end}`],[],['Rank','Rider','Miles','Rides','Longest (mi)','Elevation (ft)'],
+          ...[...w.rows].sort((a,b)=>(+b[1]||0)-(+a[1]||0)).map((r,i)=>[i+1, r[0], +r[1]||0, +r[2]||0, r[3]==null?'':+r[3], r[4]==null?'':+r[4]])]);
+        ws['!cols'] = [{wch:6},{wch:34},{wch:10},{wch:8},{wch:12},{wch:14}];
+        XLSX.utils.book_append_sheet(wb, ws, 'Week');
+      }
+      const months = [...new Set(DATA.log.map(r=>r[2].slice(0,7)))].sort().reverse();
+      for (const m of months){
+        const ws = XLSX.utils.aoa_to_sheet(board(DATA.log.filter(inMonth(m)), `BCCC South Bay — ${monthName(m)} (by miles)`));
+        ws['!cols'] = [{wch:6},{wch:34},{wch:10},{wch:8},{wch:14},{wch:16}];
+        XLSX.utils.book_append_sheet(wb, ws, monthName(m));
+      }
+      const years = [...new Set(DATA.log.map(r=>r[2].slice(0,4)))].sort().reverse();
+      for (const y of years){
+        const ws = XLSX.utils.aoa_to_sheet(board(DATA.log.filter(inYear(y)), `BCCC South Bay — ${y} totals (by miles)`));
+        ws['!cols'] = [{wch:6},{wch:34},{wch:10},{wch:8},{wch:14},{wch:16}];
+        XLSX.utils.book_append_sheet(wb, ws, `Year ${y}`);
+      }
+      const log = XLSX.utils.aoa_to_sheet([['Period start','Period end','Month','Rider','Miles','Rides','Longest ride (mi)','Elevation (ft)','Note'],
+        ...DATA.log.map(r=>[r[0], r[1], r[2].slice(0,7), r[3], +r[4]||0, +r[5]||0, r[6]==null?'':+r[6], r[7]==null?'':+r[7], r[8]||''])]);
+      log['!cols'] = [{wch:12},{wch:12},{wch:9},{wch:34},{wch:8},{wch:7},{wch:15},{wch:13},{wch:26}];
+      XLSX.utils.book_append_sheet(wb, log, 'Weekly Log');
+      const stamp = (DATA.updated||new Date().toISOString()).slice(0,10);
+      XLSX.writeFile(wb, `BCCCSB Ride Stats ${stamp}.xlsx`);
+    } catch { alert('Could not build the spreadsheet. Check your connection and try again.'); }
+    finally { btn.disabled = false; btn.style.opacity = ''; }
+  }
+  $('#dlXlsx').onclick = downloadXlsx;
+
+  $('#signOut').onclick = () => { try{ localStorage.removeItem(KEEP); sessionStorage.removeItem(KEEP);}catch{} location.hash=''; location.reload(); };
+
+  tryRemembered().then(d => { if (d) start(d); else $('#pw').focus(); });
+})();
+</script>
+</body>
+</html>
