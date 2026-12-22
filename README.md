@@ -38,7 +38,7 @@ Put the downloaded `lock.json` in this folder (replacing the old one), then comm
 
 ## Weekly data
 
-Every Monday a scheduled Claude task reads the club's Strava leaderboard, adds it to the stats Sheet, writes the stats JSON, encrypts it with `tools/encrypt.py`, and pushes `data.enc.json`.
+Every Monday a scheduled Claude task reads the club's Strava leaderboard, adds it to the stats Sheet, writes the stats JSON, encrypts it with `tools/encrypt.py`, and pushes `data.enc.json`. A separate on-demand task ("BCCCSB app refresh") republishes the site with the week so far, without touching the Sheet.
 
 Stats JSON shape:
 
@@ -50,5 +50,7 @@ Stats JSON shape:
   "log": [["2026-12-14", "2026-12-20", "2026-12-01", "Rider", 315.5, 10, 62.8, 9183, "Full week"]]
 }
 ```
+
+Optional `"thisWeek": {"start", "end", "asOf", "rows"}` holds the week in progress (same row shape as `lastWeek`). It shows on a "This week" tab and is never added to the month/year totals or the Sheet.
 
 `lastWeek.rows` = rider, miles, rides, longest ride (mi), elevation (ft). `log` = period start, period end, month, rider, miles, rides, longest, elevation, note. Never commit the plain stats JSON (`.gitignore` blocks `stats*.json`).
