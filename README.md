@@ -53,4 +53,4 @@ Stats JSON shape:
 
 Optional `"thisWeek": {"start", "end", "asOf", "rows"}` holds the week in progress (same row shape as `lastWeek`). It shows on a "This week" tab and is never added to the month/year totals or the Sheet.
 
-`lastWeek.rows` = rider, miles, rides, longest ride (mi), elevation (ft), avg speed (mph). `log` = period start, period end, month, rider, miles, rides, longest, elevation, note, avg speed. Month/year speed is total miles ÷ total moving time (miles ÷ mph per row). Never commit the plain stats JSON (`.gitignore` blocks `stats*.json`).
+`lastWeek.rows` = rider, miles, rides, longest ride (mi), elevation (ft), avg speed (mph). `log` = period start, period end, month, rider, miles, rides, longest, elevation, note, avg speed. For a month or year, a rider's speed is their highest weekly average in that period (no blending, no minimum miles). Never commit the plain stats JSON (`.gitignore` blocks `stats*.json`).
