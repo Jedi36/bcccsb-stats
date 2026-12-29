@@ -443,7 +443,7 @@
   function drawBoard(w, p){
     const agg = w.rows.map(r=>({name:r[0], miles:+r[1]||0, rides:+r[2]||0, longest:+r[3]||0, elev: r[4]==null ? null : +r[4], speed: r[5]==null ? null : +r[5]}));
     const longest = agg.reduce((m,r)=>r.longest>m.longest?r:m, {longest:0});
-    kpis($('#'+p+'Kpis'), agg, [[fmt1(longest.longest)+' mi', 'longest ride · '+(longest.name||'')]]);
+    kpis($('#'+p+'Kpis'), agg, [[fmt1(longest.longest)+' mi', 'longest single ride · '+(longest.name||'')]]);
     speedTable(agg, p);
     ridesTable(agg, p);
     rideTable(p, w.start, w.end);
