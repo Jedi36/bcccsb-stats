@@ -83,6 +83,9 @@
   .riders-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
   .chip{border:1px solid var(--line);background:var(--soft);border-radius:16px;padding:5px 11px;font-size:14px;cursor:pointer;color:var(--navy)}
   .chip:hover{border-color:var(--blue)}
+  .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .seg-info{font-size:14px;color:var(--muted);margin:-4px 0 12px}
+  .seg-info a{color:var(--navy)}
   .rider-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
   .rider-head h2{font-size:26px;margin:0}
   .bars{display:flex;flex-direction:column;gap:6px;margin:6px 0 18px}
@@ -134,6 +137,7 @@
       <button role="tab" data-tab="week" aria-selected="true">Last week</button>
       <button role="tab" data-tab="month" aria-selected="false">Month</button>
       <button role="tab" data-tab="year" aria-selected="false">Year</button>
+      <button role="tab" data-tab="segments" aria-selected="false" hidden>Segments</button>
       <button role="tab" data-tab="riders" aria-selected="false">Riders</button>
     </nav>
 
@@ -142,7 +146,8 @@
       <p class="note" style="margin:0 0 12px">Week in progress, as of the time above. It doesn't count toward the month and year totals until the week is over.</p>
       <div class="kpis" id="nowKpis"></div>
       <div class="grid2">
-        <div><h2><span class="dot"></span>Top 10 · distance</h2><div class="tbl-wrap" id="nowMiles"></div></div>
+        <div><h2><span class="dot"></span>Top 10 · distance</h2><div class="tbl-wrap" id="nowMiles"></div>
+          <h2 style="margin-top:22px"><span class="dot"></span>Most rides</h2><p class="note" style="margin:0 0 6px">Number of rides — rewards riding often. Ties go to more miles.</p><div class="tbl-wrap" id="nowRides"></div></div>
         <div><h2><span class="dot"></span>Top 10 · climbing</h2><div class="tbl-wrap" id="nowElev"></div>
           <h2 style="margin-top:22px"><span class="dot"></span>Fastest week · avg speed</h2><p class="note" style="margin:0 0 6px" id="nowSpeedNote"></p><div class="tbl-wrap" id="nowSpeed"></div>
           <h2 style="margin-top:22px"><span class="dot"></span>Fastest ride · single ride</h2><p class="note" style="margin:0 0 6px" id="nowRideNote"></p><div class="tbl-wrap" id="nowRide"></div>
@@ -154,7 +159,8 @@
       <div class="controls"><label for="yearSel">Year</label><select id="yearSel"></select></div>
       <div class="kpis" id="yearKpis"></div>
       <div class="grid2">
-        <div><h2><span class="dot"></span>Most miles</h2><div class="tbl-wrap" id="yearMiles"></div></div>
+        <div><h2><span class="dot"></span>Most miles</h2><div class="tbl-wrap" id="yearMiles"></div>
+          <h2 style="margin-top:22px"><span class="dot"></span>Most rides</h2><p class="note" style="margin:0 0 6px">Number of rides — rewards riding often. Ties go to more miles.</p><div class="tbl-wrap" id="yearRides"></div></div>
         <div><h2><span class="dot"></span>Most climbing</h2><div class="tbl-wrap" id="yearElev"></div>
           <h2 style="margin-top:22px"><span class="dot"></span>Fastest week · avg speed</h2><p class="note" style="margin:0 0 6px" id="yearSpeedNote"></p><div class="tbl-wrap" id="yearSpeed"></div>
           <h2 style="margin-top:22px"><span class="dot"></span>Fastest ride · single ride</h2><p class="note" style="margin:0 0 6px" id="yearRideNote"></p><div class="tbl-wrap" id="yearRide"></div>
@@ -166,7 +172,8 @@
       <div class="controls"><label for="monthSel">Month</label><select id="monthSel"></select></div>
       <div class="kpis" id="monthKpis"></div>
       <div class="grid2">
-        <div><h2><span class="dot"></span>Most miles</h2><div class="tbl-wrap" id="monthMiles"></div></div>
+        <div><h2><span class="dot"></span>Most miles</h2><div class="tbl-wrap" id="monthMiles"></div>
+          <h2 style="margin-top:22px"><span class="dot"></span>Most rides</h2><p class="note" style="margin:0 0 6px">Number of rides — rewards riding often. Ties go to more miles.</p><div class="tbl-wrap" id="monthRides"></div></div>
         <div><h2><span class="dot"></span>Most climbing</h2><div class="tbl-wrap" id="monthElev"></div>
           <h2 style="margin-top:22px"><span class="dot"></span>Fastest week · avg speed</h2><p class="note" style="margin:0 0 6px" id="monthSpeedNote"></p><div class="tbl-wrap" id="monthSpeed"></div>
           <h2 style="margin-top:22px"><span class="dot"></span>Fastest ride · single ride</h2><p class="note" style="margin:0 0 6px" id="monthRideNote"></p><div class="tbl-wrap" id="monthRide"></div>
@@ -178,11 +185,22 @@
       <div class="controls"><span id="weekLabel" style="font-family:var(--cond);font-size:18px;color:var(--navy)"></span></div>
       <div class="kpis" id="weekKpis"></div>
       <div class="grid2">
-        <div><h2><span class="dot"></span>Top 10 · distance</h2><div class="tbl-wrap" id="weekMiles"></div></div>
+        <div><h2><span class="dot"></span>Top 10 · distance</h2><div class="tbl-wrap" id="weekMiles"></div>
+          <h2 style="margin-top:22px"><span class="dot"></span>Most rides</h2><p class="note" style="margin:0 0 6px">Number of rides — rewards riding often. Ties go to more miles.</p><div class="tbl-wrap" id="weekRides"></div></div>
         <div><h2><span class="dot"></span>Top 10 · climbing</h2><div class="tbl-wrap" id="weekElev"></div>
           <h2 style="margin-top:22px"><span class="dot"></span>Fastest week · avg speed</h2><p class="note" style="margin:0 0 6px" id="weekSpeedNote"></p><div class="tbl-wrap" id="weekSpeed"></div>
           <h2 style="margin-top:22px"><span class="dot"></span>Fastest ride · single ride</h2><p class="note" style="margin:0 0 6px" id="weekRideNote"></p><div class="tbl-wrap" id="weekRide"></div>
         </div>
+      </div>
+    </section>
+
+    <section data-panel="segments" class="hidden">
+      <div class="controls" id="segPick"></div>
+      <div class="controls"><label for="segPeriod">Period</label><select id="segPeriod"></select></div>
+      <p class="seg-info" id="segInfo"></p>
+      <div class="grid2">
+        <div><h2><span class="dot"></span>Leaderboard · best time</h2><p class="note" style="margin:0 0 6px" id="segNote"></p><div class="tbl-wrap" id="segBoard"></div></div>
+        <div><h2><span class="dot"></span>Club records</h2><p class="note" style="margin:0 0 6px">Fastest club time ever on each segment.</p><div class="tbl-wrap" id="segRecords"></div></div>
       </div>
     </section>
 
@@ -192,7 +210,7 @@
       <div id="riderCard"></div>
     </section>
 
-    <p class="note">Totals come from the club's weekly Strava leaderboard (Monday–Sunday weeks), pulled every Monday. Only rides visible to the club count, virtual rides included. Elevation comes from each rider's device. Fastest ride uses each ride in the club's activity feed (distance ÷ moving time), captured from Dec 21, 2026 on.</p>
+    <p class="note">Totals come from the club's weekly Strava leaderboard (Monday–Sunday weeks), pulled every Monday. Only rides visible to the club count, virtual rides included. Elevation comes from each rider's device. Fastest ride uses each ride in the club's activity feed (distance ÷ moving time), captured from Dec 21, 2026 on. Segment times come from Strava's club leaderboards: each rider's best elapsed time.</p>
   </main>
   <footer>Beach Cities Cycling Club, South Bay · member stats page</footer>
 </div>
@@ -331,6 +349,57 @@
   }
   const monthEnd = ym => { const [y,m]=ym.split('-').map(Number); return new Date(Date.UTC(y,m,0)).toISOString().slice(0,10); };
 
+  const COLS_RIDES = [{label:'Rides', f:r=>fmt0(r.rides)}, {label:'Miles', f:r=>fmt1(r.miles)}];
+  function ridesTable(agg, p, limit=10){
+    const host = $('#'+p+'Rides'); if (!host) return;
+    rankTable([...agg].filter(r=>r.rides>0).sort((a,b)=>b.rides-a.rides || b.miles-a.miles), COLS_RIDES, limit, host);
+  }
+
+  // ---------- Segments ----------
+  // segments: {list:[[id,name,miles]], efforts:[[date, segId, rider, secs, mph, activityId]]}
+  const fmtT = s => { s=Math.round(+s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=String(s%60).padStart(2,'0'); return h ? `${h}:${String(m).padStart(2,'0')}:${x}` : `${m}:${x}`; };
+  const isoDay = d => d.toISOString().slice(0,10);
+  function segPeriods(){
+    const now = new Date(); const y = now.getFullYear(), ym = isoDay(new Date(Date.UTC(y, now.getMonth(), 1))).slice(0,7);
+    const ps = [];
+    const tw = DATA.thisWeek || (()=>{ const d=new Date(Date.UTC(y,now.getMonth(),now.getDate())); const dow=(d.getUTCDay()+6)%7; const s=new Date(d); s.setUTCDate(d.getUTCDate()-dow); const e=new Date(s); e.setUTCDate(s.getUTCDate()+6); return {start:isoDay(s), end:isoDay(e)}; })();
+    ps.push({k:'tw', label:`This week (${dShort(tw.start)} – ${dShort(tw.end)})`, from:tw.start, to:tw.end});
+    if (DATA.lastWeek) ps.push({k:'lw', label:`Last week (${dShort(DATA.lastWeek.start)} – ${dShort(DATA.lastWeek.end)})`, from:DATA.lastWeek.start, to:DATA.lastWeek.end});
+    ps.push({k:'m', label:monthName(ym), from:ym+'-01', to:ym+'-31'});
+    ps.push({k:'y', label:String(y), from:y+'-01-01', to:y+'-12-31'});
+    ps.push({k:'all', label:'All time', from:'0000', to:'9999'});
+    return ps;
+  }
+  function setupSegments(){
+    const S = DATA.segments, btn = document.querySelector('nav.tabs button[data-tab=segments]');
+    if (!S || !S.list?.length){ btn.hidden = true; return; }
+    btn.hidden = false;
+    let cur = S.list[0][0];
+    const per = $('#segPeriod'), periods = segPeriods();
+    per.replaceChildren(...periods.map(p=>new Option(p.label, p.k)));
+    per.value = 'y';
+    const pick = $('#segPick');
+    const draw = () => {
+      pick.replaceChildren(...S.list.map(([id,name])=>el('button',{class:'chip'+(id===cur?' on':''), type:'button', onclick:()=>{cur=id; draw();}}, name)));
+      const seg = S.list.find(x=>x[0]===cur), p = periods.find(x=>x.k===per.value);
+      $('#segInfo').replaceChildren(el('a',{href:'https://www.strava.com/segments/'+seg[0], target:'_blank', rel:'noopener'}, seg[1]), ` · ${fmt1(+seg[2])} mi`);
+      const best = new Map();
+      for (const e of S.efforts){
+        if (e[1]!==cur || e[0] < p.from || e[0] > p.to) continue;
+        const b = best.get(e[2]);
+        if (!b || +e[3] < b.secs) best.set(e[2], {name:e[2], date:e[0], secs:+e[3], mph:+e[4], act:e[5]});
+      }
+      const list = [...best.values()].sort((a,b)=>a.secs-b.secs);
+      $('#segNote').textContent = p.k==='tw' ? 'Updated with each refresh during the week.' : p.k==='all' ? 'Each rider’s best time ever on this segment.' : 'Each rider’s best time in this period.';
+      rankTable(list, [{label:'Time', f:r=>fmtT(r.secs)}, {label:'mph', f:r=>fmt1(r.mph)}, {label:'Date', f:r=>dShort(r.date)}], 10, $('#segBoard'));
+      const recs = S.list.map(([id,name])=>{ let b=null; for (const e of S.efforts) if (e[1]===id && (!b || +e[3]<+b[3])) b=e; return b && {seg:name, name:b[2], secs:+b[3], date:b[0]}; }).filter(Boolean);
+      const t = el('table',{}, el('thead',{}, el('tr',{}, el('th',{},'Segment'), el('th',{},'Rider'), el('th',{class:'r'},'Time'), el('th',{class:'r'},'Date'))),
+        el('tbody',{}, ...recs.map(r=>el('tr',{}, el('td',{}, r.seg), el('td',{class:'name', onclick:()=>openRider(r.name)}, r.name), el('td',{class:'r'}, fmtT(r.secs)), el('td',{class:'r'}, r.date.slice(0,4)<String(new Date().getFullYear()) ? r.date.slice(0,4) : dShort(r.date))))));
+      $('#segRecords').replaceChildren(t);
+    };
+    per.onchange = draw; draw();
+  }
+
   function kpis(host, agg, extra=[]){
     const tot = agg.reduce((s,r)=>({mi:s.mi+r.miles, el:s.el+r.elev, rd:s.rd+r.rides}), {mi:0,el:0,rd:0});
     host.replaceChildren(
@@ -344,6 +413,7 @@
     rankTable([...agg].sort((a,b)=>b.miles-a.miles), COLS_MILES, limit, mHost);
     rankTable([...agg].filter(r=>r.elev>0).sort((a,b)=>b.elev-a.elev), COLS_ELEV, limit, eHost);
     speedTable(agg, mHost.id.replace('Miles',''), limit);
+    ridesTable(agg, mHost.id.replace('Miles',''), limit);
   }
 
   // ---------- Views ----------
@@ -369,6 +439,7 @@
     const longest = agg.reduce((m,r)=>r.longest>m.longest?r:m, {longest:0});
     kpis($('#'+p+'Kpis'), agg, [[fmt1(longest.longest)+' mi', 'longest ride · '+(longest.name||'')]]);
     speedTable(agg, p);
+    ridesTable(agg, p);
     rideTable(p, w.start, w.end);
     rankTable([...agg].sort((a,b)=>b.miles-a.miles), COLS_MILES, 10, $('#'+p+'Miles'));
     rankTable([...agg].filter(r=>r.elev>0).sort((a,b)=>b.elev-a.elev), COLS_ELEV, 10, $('#'+p+'Elev'));
@@ -448,10 +519,10 @@
     DATA = data;
     $('#lock').classList.add('hidden'); $('#app').classList.remove('hidden');
     $('#updated').textContent = data.updated ? 'Updated ' + new Date(data.updated).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '';
-    setupYear(); setupMonth(); setupWeek(); setupNow(); setupRiders();
+    setupYear(); setupMonth(); setupWeek(); setupNow(); setupSegments(); setupRiders();
     document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
     const h = location.hash.slice(1);
-    if (['year','month','week','riders'].includes(h) || (h==='now' && hasNow())) selectTab(h);
+    if (['year','month','week','riders'].includes(h) || (h==='segments' && DATA.segments) || (h==='now' && hasNow())) selectTab(h);
     else selectTab(hasNow() ? 'now' : 'week');
   }
 
@@ -521,6 +592,13 @@
           ...[...DATA.rides].sort((a,b)=>b[0].localeCompare(a[0])||(+b[4])-(+a[4])).map(r=>[r[0], r[1], +r[2]||0, +r[3]||0, +r[4]||0, /^\d+$/.test(r[5]) ? 'https://www.strava.com/activities/'+r[5] : ''])]);
         rs['!cols'] = [{wch:11},{wch:34},{wch:8},{wch:16},{wch:11},{wch:44}];
         XLSX.utils.book_append_sheet(wb, rs, 'Rides');
+      }
+      if (DATA.segments?.efforts?.length){
+        const nm = Object.fromEntries(DATA.segments.list.map(x=>[x[0], x[1]]));
+        const ss = XLSX.utils.aoa_to_sheet([['Date','Segment','Rider','Time','Seconds','Speed (mph)','Strava activity'],
+          ...[...DATA.segments.efforts].sort((a,b)=>String(a[1]).localeCompare(String(b[1])) || a[3]-b[3]).map(e=>[e[0], nm[e[1]]||e[1], e[2], fmtT(e[3]), +e[3], +e[4], e[5] ? 'https://www.strava.com/activities/'+e[5] : ''])]);
+        ss['!cols'] = [{wch:11},{wch:34},{wch:34},{wch:9},{wch:8},{wch:11},{wch:44}];
+        XLSX.utils.book_append_sheet(wb, ss, 'Segments');
       }
       const stamp = (DATA.updated||new Date().toISOString()).slice(0,10);
       XLSX.writeFile(wb, `BCCCSB Ride Stats ${stamp}.xlsx`);

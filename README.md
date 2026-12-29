@@ -58,3 +58,8 @@ Optional `"thisWeek": {"start", "end", "asOf", "rows"}` holds the week in progre
 ### Rides (Fastest ride · single ride)
 
 `rides` is a list of `[date, rider, miles, movingMinutes, mph, activityId]`, one row per ride, read from the club's Recent Activity feed (which only keeps about the last 100 rides, so it's captured daily). Each panel ranks riders by their single fastest ride in that period. Ride-by-ride data starts Dec 21, 2026. Section 3 was renamed "Fastest week · avg speed".
+
+### Most rides and Segments
+
+Each period now also ranks **Most rides** (ride count, ties broken by miles).
+`segments` = `{"list": [[segmentId, name, miles]], "efforts": [[date, segmentId, rider, elapsedSeconds, mph, activityId]]}` holds each rider's best club-leaderboard efforts on the tracked Strava segments (Kessel Run, The Flats, NPR lap). The Segments tab shows best time per rider for this week, last week, the month, the year and all time, plus club records.
