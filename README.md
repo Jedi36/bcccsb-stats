@@ -62,4 +62,4 @@ Optional `"thisWeek": {"start", "end", "asOf", "rows"}` holds the week in progre
 ### Most rides and Segments
 
 Each period now also ranks **Most rides** (ride count, ties broken by miles).
-`segments` = `{"list": [[segmentId, name, miles]], "efforts": [[date, segmentId, rider, elapsedSeconds, mph, activityId]]}` holds each rider's best club-leaderboard efforts on the tracked Strava segments (Kessel Run, The Flats, NPR lap). The Segments tab shows best time per rider for this week, last week, the month, the year and all time, plus club records.
+`segments` = `{"list": [[segmentId, name, miles]], "efforts": [[date, segmentId, rider, elapsedSeconds, mph, activityId]]}` holds each rider's best club-leaderboard efforts on the tracked Strava segments (Kessel Run, The Flats, NPR lap, The Whale, The Hills); `"women": [names]` lists riders on the women's club leaderboards, used to split KOM and QOM. The Segments tab shows best time per rider for this week, last week, the month, the year and all time, plus club records.

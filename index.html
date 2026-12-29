@@ -196,11 +196,11 @@
 
     <section data-panel="segments" class="hidden">
       <div class="controls" id="segPick"></div>
-      <div class="controls"><label for="segPeriod">Period</label><select id="segPeriod"></select></div>
+      <div class="controls"><label for="segPeriod">Period</label><select id="segPeriod"></select><label for="segGender">Riders</label><select id="segGender"><option value="all">Everyone</option><option value="m">Men (KOM)</option><option value="f">Women (QOM)</option></select></div>
       <p class="seg-info" id="segInfo"></p>
       <div class="grid2">
         <div><h2><span class="dot"></span>Leaderboard · best time</h2><p class="note" style="margin:0 0 6px" id="segNote"></p><div class="tbl-wrap" id="segBoard"></div></div>
-        <div><h2><span class="dot"></span>Club records</h2><p class="note" style="margin:0 0 6px">Fastest club time ever on each segment.</p><div class="tbl-wrap" id="segRecords"></div></div>
+        <div><h2><span class="dot"></span>Club KOM &amp; QOM</h2><p class="note" style="margin:0 0 6px">Fastest club time ever on each segment, men and women.</p><div class="tbl-wrap" id="segRecords"></div></div>
       </div>
     </section>
 
@@ -375,6 +375,7 @@
     if (!S || !S.list?.length){ btn.hidden = true; return; }
     btn.hidden = false;
     let cur = S.list[0][0];
+    const W = new Set(S.women || []);
     const per = $('#segPeriod'), periods = segPeriods();
     per.replaceChildren(...periods.map(p=>new Option(p.label, p.k)));
     per.value = 'y';
@@ -386,18 +387,23 @@
       const best = new Map();
       for (const e of S.efforts){
         if (e[1]!==cur || e[0] < p.from || e[0] > p.to) continue;
+        const g = $('#segGender').value; if (g==='f' && !W.has(e[2])) continue; if (g==='m' && W.has(e[2])) continue;
         const b = best.get(e[2]);
         if (!b || +e[3] < b.secs) best.set(e[2], {name:e[2], date:e[0], secs:+e[3], mph:+e[4], act:e[5]});
       }
       const list = [...best.values()].sort((a,b)=>a.secs-b.secs);
       $('#segNote').textContent = p.k==='tw' ? 'Updated with each refresh during the week.' : p.k==='all' ? 'Each rider’s best time ever on this segment.' : 'Each rider’s best time in this period.';
       rankTable(list, [{label:'Time', f:r=>fmtT(r.secs)}, {label:'mph', f:r=>fmt1(r.mph)}, {label:'Date', f:r=>dShort(r.date)}], 10, $('#segBoard'));
-      const recs = S.list.map(([id,name])=>{ let b=null; for (const e of S.efforts) if (e[1]===id && (!b || +e[3]<+b[3])) b=e; return b && {seg:name, name:b[2], secs:+b[3], date:b[0]}; }).filter(Boolean);
-      const t = el('table',{}, el('thead',{}, el('tr',{}, el('th',{},'Segment'), el('th',{},'Rider'), el('th',{class:'r'},'Time'), el('th',{class:'r'},'Date'))),
-        el('tbody',{}, ...recs.map(r=>el('tr',{}, el('td',{}, r.seg), el('td',{class:'name', onclick:()=>openRider(r.name)}, r.name), el('td',{class:'r'}, fmtT(r.secs)), el('td',{class:'r'}, r.date.slice(0,4)<String(new Date().getFullYear()) ? r.date.slice(0,4) : dShort(r.date))))));
+      const rec = (es) => { if(!es.length) return null; const t=Math.min(...es.map(e=>+e[3])); const hold=es.filter(e=>+e[3]===t); const names=[...new Set(hold.map(e=>e[2]))]; return {name:names.join(' · ')+(names.length>1?' (tie)':''), first:names[0], secs:t, date:hold[0][0]}; };
+      const recs = S.list.map(([id,name])=>{ const es=S.efforts.filter(e=>e[1]===id); return {seg:name, k:rec(es.filter(e=>!W.has(e[2]))), q:rec(es.filter(e=>W.has(e[2])))}; });
+      const yr = String(new Date().getFullYear());
+      const when = d => d.slice(0,4)<yr ? d.slice(0,4) : dShort(d);
+      const cell = r => r ? [el('td',{class:'name', onclick:()=>openRider(r.first)}, r.name), el('td',{class:'r'}, fmtT(r.secs), el('div',{style:'font-size:12px;color:var(--muted)'}, when(r.date)))] : [el('td',{},'—'), el('td',{class:'r'},'—')];
+      const t = el('table',{}, el('thead',{}, el('tr',{}, el('th',{},'Segment'), el('th',{},'KOM'), el('th',{class:'r'},'Time'), el('th',{},'QOM'), el('th',{class:'r'},'Time'))),
+        el('tbody',{}, ...recs.map(r=>el('tr',{}, el('td',{}, r.seg), ...cell(r.k), ...cell(r.q)))));
       $('#segRecords').replaceChildren(t);
     };
-    per.onchange = draw; draw();
+    per.onchange = draw; $('#segGender').onchange = draw; draw();
   }
 
   function kpis(host, agg, extra=[]){
